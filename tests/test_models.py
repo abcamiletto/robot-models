@@ -126,7 +126,8 @@ def test_limits_are_what_each_coordinate_reaches_in_mujoco(case) -> None:
     _, model, mj_model, *_ = case
     limits = np.asarray(model.dof_limits)
     middle = np.clip(np.where(np.isfinite(limits), limits, 0).mean(1), *limits.T)
-    hinges = [mj_model.joint(name) for name in model.hinge_names]
+    hinge_names = [h.name for h in model.hinges]
+    hinges = [mj_model.joint(name) for name in hinge_names]
     ranges = np.array([hinge.range for hinge in hinges])
     limited = np.array([bool(hinge.limited[0]) for hinge in hinges])
     rest = model.to_qpos(middle)[7:]
@@ -138,7 +139,7 @@ def test_limits_are_what_each_coordinate_reaches_in_mujoco(case) -> None:
             pose = middle.copy()
             pose[index] = bound
             angles = model.to_qpos(pose)[7:]  # every hinge, the coupled ones following their drivers
-            moved = limited & (~np.isclose(angles, rest) | (np.array(model.hinge_names) == name))
+            moved = limited & (~np.isclose(angles, rest) | (np.array(hinge_names) == name))
             inside = (angles >= ranges[:, 0] - 1e-5) & (angles <= ranges[:, 1] + 1e-5)
             assert inside[moved].all(), f"{name} bound {bound} drives a hinge out of its range"
             stops = np.isclose(angles[:, None], ranges, atol=1e-5).any(1)

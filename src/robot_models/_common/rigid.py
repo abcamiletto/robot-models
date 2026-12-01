@@ -17,6 +17,22 @@ Array = Any
 
 
 @dataclass(frozen=True)
+class Hinge:
+    """One MJCF hinge joint: body turned, local axis, driving dof and angle polynomial.
+
+    ``axis`` is a unit vector in ``body``'s local frame passing through ``body``'s origin (the
+    origin of its entry in :meth:`~robot_models.RigidBodyModel.forward_skeleton`). Its angle is
+    ``sum_k polycoef[k] * pose[driver] ** k``; independent hinges use ``(0, 1, 0, 0, 0)``.
+    """
+
+    name: str
+    body: int
+    axis: tuple[float, float, float]
+    driver: int
+    polycoef: tuple[float, float, float, float, float]
+
+
+@dataclass(frozen=True)
 class MeshAssets:
     """Packed meshes, each expressed in its body's frame."""
 

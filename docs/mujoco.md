@@ -43,7 +43,7 @@ hand's qpos block: its root, then every hinge. `scene_transform` is the 4×4 rig
 transform `(A, b)` from the frame of `global_rotation` (`R`) and `global_translation` (`t`)
 to the scene's world: the root goes to `A @ t + b`, oriented `A @ R @ M`. By default it is
 the identity: the parameters' frame is the scene's world, and MuJoCo's body positions
-equal `forward_skeleton`'s. `hinge_names` names the hinges in order, coupled ones
+equal `forward_skeleton`'s. `hinges` lists the hinges in order, coupled ones
 included, so that each one's address is found by name:
 
 ```python
@@ -52,8 +52,8 @@ model = scene.compile()
 qpos = hand.to_qpos(**params, scene_transform=object_to_world)
 start = model.jnt_qposadr[model.body_jntadr[model.body(root.name).id]]
 data.qpos[start : start + 7] = qpos[:7]
-for name, angle in zip(hand.hinge_names, qpos[7:]):
-    data.qpos[model.joint("h1-" + name).qposadr[0]] = angle
+for hinge, angle in zip(hand.hinges, qpos[7:]):
+    data.qpos[model.joint("h1-" + hinge.name).qposadr[0]] = angle
 ```
 
 ## Physics

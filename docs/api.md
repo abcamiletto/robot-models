@@ -27,12 +27,16 @@ and `list_models(family="humanoids")` list models; `create_model` is the generic
 
 A model loads one MJCF file, `xml_path`, which MuJoCo reads as it is. Its bodies are the MJCF
 bodies (`body_names`, the frames of `forward_skeleton`), its pose coordinates the independent
-hinges (`dof_names`, `dof_limits`), and `hinge_names` every hinge, coupled ones included (the
+hinges (`dof_names`, `dof_limits`), and `hinges` every hinge, coupled ones included (the
 angles of `to_qpos`). `visual` and `collision` are
 [mesh sets](collisions.md). A humanoid's `symmetric_bodies` gives left/right body index pairs;
 swapping these indices alone does not reflect rotations or mirror a pose.
 
 ::: robot_models.RigidBodyModel
+
+::: robot_models.Hand
+
+::: robot_models.Hinge
 
 ::: robot_models.MeshSet
 

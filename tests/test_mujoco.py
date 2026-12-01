@@ -166,7 +166,7 @@ def test_qpos_places_the_hand_in_any_scene_frame_by_joint_names(name, side):
     _, root = add_hand(scene, hand, prefix="h1-", free=True)
     model = scene.compile()
     data = mujoco.MjData(model)
-    assert len(hand.hinge_names) == model.nq - 7
+    assert len(hand.hinges) == model.nq - 7
 
     rng = np.random.default_rng(0)
     lo, hi = np.asarray(hand.dof_limits).T
@@ -178,8 +178,8 @@ def test_qpos_places_the_hand_in_any_scene_frame_by_joint_names(name, side):
     qpos = hand.to_qpos(pose, global_rotation=rotation, global_translation=translation, scene_transform=scene_transform)
     root_address = model.jnt_qposadr[model.body_jntadr[model.body(root.name).id]]
     data.qpos[root_address : root_address + 7] = qpos[:7]
-    for joint, angle in zip(hand.hinge_names, qpos[7:], strict=True):
-        data.qpos[model.joint("h1-" + joint).qposadr[0]] = angle
+    for hinge, angle in zip(hand.hinges, qpos[7:], strict=True):
+        data.qpos[model.joint("h1-" + hinge.name).qposadr[0]] = angle
     mujoco.mj_kinematics(model, data)
 
     frames = hand.forward_skeleton(pose, global_rotation=rotation, global_translation=translation)

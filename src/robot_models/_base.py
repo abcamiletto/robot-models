@@ -5,7 +5,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from collections.abc import Mapping
 from dataclasses import dataclass
-from functools import cache, partial
+from functools import cache, cached_property, partial
 from importlib.resources import files
 from pathlib import Path
 from typing import Any, ClassVar, cast
@@ -19,7 +19,7 @@ from robot_models import _catalog as catalog
 from robot_models import _state as state
 from robot_models._common import mjcf, zeros_as
 from robot_models._common import rigid as rigid_ops
-from robot_models._common.rigid import MeshSet
+from robot_models._common.rigid import Hinge, MeshSet
 from robot_models._constants import Joint
 from robot_models._runtime import ArrayRuntime
 
@@ -154,10 +154,17 @@ class RigidBodyModel(ABC):
         hinges stop it; ``inf`` where unlimited."""
         return self._assets.dof_limits
 
-    @property
-    def hinge_names(self) -> list[str]:
+    @cached_property
+    def hinges(self) -> tuple[Hinge, ...]:
         """Every MJCF hinge, coupled ones included, in MuJoCo order: the angles of :meth:`to_qpos`."""
-        return list(self._assets.hinge_names)
+        axes = np.asarray(self._runtime.to_numpy(self._assets.hinge_axes), dtype=np.float64).tolist()
+        coefs = np.asarray(self._runtime.to_numpy(self._assets.hinge_polycoef), dtype=np.float64).tolist()
+        a = self._assets
+        rows = zip(a.hinge_names, a.hinge_bodies, axes, a.hinge_drivers, coefs, strict=True)
+        return tuple(
+            Hinge(name, body, (ax[0], ax[1], ax[2]), driver, (c[0], c[1], c[2], c[3], c[4]))
+            for name, body, ax, driver, c in rows
+        )
 
     @property
     def visual(self) -> MeshSet:

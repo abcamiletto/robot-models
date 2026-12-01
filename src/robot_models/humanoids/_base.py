@@ -67,6 +67,6 @@ class Humanoid(RigidBodyModel):
         ``scene_transform`` is the rigid 4×4 transform ``(A, b)`` from the frame of ``global_rotation``
         (``R``) and ``global_translation`` (``t``) to the scene's world, the identity by default: the
         root goes to ``A t + b``, oriented ``A R M`` (``M`` turns MuJoCo's Z-up axes into the model's
-        Y-up ones). The angles of :attr:`hinge_names` follow.
+        Y-up ones). The angles of :attr:`hinges` follow.
         """
         return self._to_qpos(body_pose, global_rotation, global_translation, scene_transform)

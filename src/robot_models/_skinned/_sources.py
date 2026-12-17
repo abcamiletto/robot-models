@@ -71,8 +71,8 @@ class Source:
 
     def path(self, variant: str) -> Path:
         """The configured model file of a variant; FileNotFoundError when Body Models has none."""
-        io = import_module(f"body_models.{self.body_model}._io")
-        return Path(io.get_model_path(None, **{self.variant_key: variant})).resolve()
+        config = import_module("body_models._config")
+        return Path(config.resolve_model_path(self.body_model, variant=variant)).resolve()
 
 
 def _mano_hinges(variant: str, joints: np.ndarray, parents: list[int], names: list[str]) -> list:

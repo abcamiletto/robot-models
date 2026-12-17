@@ -3,24 +3,12 @@
 import model_cases
 import numpy as np
 import pytest
+from nanomanifold import SO3
 
 from robot_models import create_model
 from robot_models._common import rigid as rigid_ops
 from robot_models._common.mjcf import _hinge_descendants
 from robot_models._common.rigid import MeshAssets, RigidAssets
-
-
-def _skew(omega: np.ndarray) -> np.ndarray:
-    zero = np.zeros_like(omega[..., 0])
-    ox, oy, oz = omega[..., 0], omega[..., 1], omega[..., 2]
-    return np.stack(
-        [
-            np.stack([zero, -oz, oy], axis=-1),
-            np.stack([oz, zero, -ox], axis=-1),
-            np.stack([-oy, ox, zero], axis=-1),
-        ],
-        axis=-2,
-    )
 
 
 def _assert_twists_match_finite_difference(
@@ -54,7 +42,9 @@ def _assert_twists_match_finite_difference(
         v = twists[..., dof, :, :3]
         w = twists[..., dof, :, 3:]
         np.testing.assert_allclose(v + np.cross(w, origins), d_frames[..., :3, 3], atol=atol, rtol=0)
-        np.testing.assert_allclose(_skew(w), d_frames[..., :3, :3] @ np.swapaxes(rotations, -1, -2), atol=atol, rtol=0)
+        np.testing.assert_allclose(
+            SO3.hat(w, xp=np), d_frames[..., :3, :3] @ np.swapaxes(rotations, -1, -2), atol=atol, rtol=0
+        )
 
         p_plus = plus[..., :3, 3] + np.einsum("...bij,j->...bi", plus[..., :3, :3], local_point)
         p_minus = minus[..., :3, 3] + np.einsum("...bij,j->...bi", minus[..., :3, :3], local_point)

@@ -295,9 +295,9 @@ def _meshes(root: ET.Element, mesh_dir: Path, defaults: Defaults) -> dict[str, M
 def _orientation(attrs: dict[str, str]) -> Float[np.ndarray, "3 3"]:
     """Parse MJCF orientation attributes with radian angles and default intrinsic XYZ Euler order."""
     if "quat" in attrs:
-        return SO3.conversions.from_quat_to_rotmat(_vec(attrs["quat"], 4), convention="wxyz", xp=np)
+        return SO3.to_rotmat(_vec(attrs["quat"], 4), convention="wxyz", xp=np)
     if "euler" in attrs:
-        return SO3.conversions.from_euler_to_rotmat(_vec(attrs["euler"], 3), convention="XYZ", xp=np)
+        return SO3.convert(_vec(attrs["euler"], 3), src="euler", dst="rotmat", src_kwargs={"convention": "XYZ"}, xp=np)
     if "axisangle" in attrs:
         axis_angle = _vec(attrs["axisangle"], 4)
         rotvec = axis_angle[:3] * axis_angle[3] / np.linalg.norm(axis_angle[:3])
@@ -317,7 +317,7 @@ def _zaxis_rotation(direction: np.ndarray) -> np.ndarray:
     x, y, z = direction / np.linalg.norm(direction)
     quat = np.array([1 + z, -y, x, 0]) if z > -1 + 1e-12 else np.array([0.0, 1.0, 0.0, 0.0])
     quat /= np.linalg.norm(quat)
-    return SO3.conversions.from_quat_to_rotmat(quat, convention="wxyz", xp=np)
+    return SO3.to_rotmat(quat, convention="wxyz", xp=np)
 
 
 def _vec(value: str | None, size: int | None = None) -> Float[np.ndarray, "N"]:

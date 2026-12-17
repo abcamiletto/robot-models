@@ -249,7 +249,7 @@ class RigidBodyModel(ABC):
             translation = xp.squeeze(scene_transform[..., :3, :3] @ translation[..., None], axis=-1)
             translation = translation + scene_transform[..., :3, 3]
         to_model = xp.asarray(mjcf.MUJOCO_TO_MODEL, dtype=root.dtype)
-        quaternion = SO3.conversions.from_rotmat_to_quat(root @ to_model, convention="wxyz", xp=xp)
+        quaternion = SO3.from_rotmat(root @ to_model, convention="wxyz", xp=xp)
         angles = rigid_ops.hinge_angles(self._assets, pose, xp=xp)
         return xp.concat([translation, quaternion, angles], axis=-1)
 

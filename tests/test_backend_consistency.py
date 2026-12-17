@@ -70,7 +70,10 @@ def test_local_meshes_reconstruct_posed_meshes(name, kwargs) -> None:
 def test_arbitrary_leading_dimensions(name, kwargs) -> None:
     model = create_model(name, **kwargs)
     for batch_shape in LEADING_DIM_BATCH_SHAPES:
-        frames = model.forward_skeleton(**model.get_rest_pose(batch_dims=batch_shape))
+        params = model.get_rest_pose(batch_dims=batch_shape)
+        frames = model.forward_skeleton(**params)
         assert frames.shape == (*batch_shape, model.num_bodies, 4, 4)
+        twists = model.forward_twists(**params)
+        assert twists.shape == (*batch_shape, model.num_dofs, model.num_bodies, 6)
         for meshes in (model.visual, model.collision):
             assert len(meshes.pose(frames)) == int(np.prod(batch_shape))

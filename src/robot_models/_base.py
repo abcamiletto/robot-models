@@ -228,6 +228,12 @@ class RigidBodyModel(ABC):
         rotation, translation = self._placed(pose, global_rotation, global_translation)
         return rigid_ops.forward_skeleton(self._assets, pose, rotation, translation, xp=self._runtime.xp)
 
+    def _forward_twists(
+        self, pose: Float[Array, "*batch Q"], global_rotation: Array, global_translation: Array
+    ) -> Float[Array, "*batch Q B 6"]:
+        rotation, translation = self._placed(pose, global_rotation, global_translation)
+        return rigid_ops.forward_twists(self._assets, pose, rotation, translation, xp=self._runtime.xp)
+
     def _to_qpos(
         self,
         pose: Float[Array, "*batch Q"],

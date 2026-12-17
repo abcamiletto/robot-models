@@ -96,6 +96,22 @@ class Hand(RigidBodyModel):
         """World transforms of every body (:attr:`body_names`); the root at the origin by default."""
         return self._forward_skeleton(hand_pose, global_rotation, global_translation)
 
+    def forward_twists(
+        self,
+        hand_pose: Float[Array, "*batch Q"],
+        *,
+        global_rotation: Float[Array, "*batch 3"] | None = None,
+        global_translation: Float[Array, "*batch 3"] | None = None,
+    ) -> Float[Array, "*batch Q B 6"]:
+        """World spatial twists ``(v, omega)`` of every body (:attr:`body_names`) per unit velocity of each
+        coordinate (:attr:`dof_names`).
+
+        A point ``x`` on body ``b`` moves at ``v + omega × x`` per unit velocity of ``hand_pose[..., i]``,
+        with coupled hinges accumulated along the kinematic tree so ``twist · wrench`` equals the
+        generalized torque on coordinate ``i`` (bounded by :attr:`effort_limits`).
+        """
+        return self._forward_twists(hand_pose, global_rotation, global_translation)
+
     def to_qpos(
         self,
         hand_pose: Float[Array, "*batch Q"],

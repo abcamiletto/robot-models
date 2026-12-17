@@ -54,6 +54,22 @@ class Humanoid(RigidBodyModel):
         """World transforms of every body (:attr:`body_names`); the root at the origin by default."""
         return self._forward_skeleton(body_pose, global_rotation, global_translation)
 
+    def forward_twists(
+        self,
+        body_pose: Float[Array, "*batch Q"],
+        *,
+        global_rotation: Float[Array, "*batch 3"] | None = None,
+        global_translation: Float[Array, "*batch 3"] | None = None,
+    ) -> Float[Array, "*batch Q B 6"]:
+        """World spatial twists ``(v, omega)`` of every body (:attr:`body_names`) per unit velocity of each
+        coordinate (:attr:`dof_names`).
+
+        A point ``x`` on body ``b`` moves at ``v + omega × x`` per unit velocity of ``body_pose[..., i]``,
+        with coupled hinges accumulated along the kinematic tree so ``twist · wrench`` equals the
+        generalized torque on coordinate ``i``.
+        """
+        return self._forward_twists(body_pose, global_rotation, global_translation)
+
     def to_qpos(
         self,
         body_pose: Float[Array, "*batch Q"],

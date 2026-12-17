@@ -15,7 +15,10 @@ def test_torch_compile_and_jax_jit(name, kwargs) -> None:
     with torch.no_grad():
         expected = torch_model.forward_skeleton(**torch_params)
         compiled = torch.compile(torch_model.forward_skeleton, backend="eager", fullgraph=True)(**torch_params)
+        expected_twists = torch_model.forward_twists(**torch_params)
+        compiled_twists = torch.compile(torch_model.forward_twists, backend="eager", fullgraph=True)(**torch_params)
     torch.testing.assert_close(compiled, expected)
+    torch.testing.assert_close(compiled_twists, expected_twists)
 
     jax = pytest.importorskip("jax")
     import jax.numpy as jnp
@@ -25,3 +28,5 @@ def test_torch_compile_and_jax_jit(name, kwargs) -> None:
     jax_params = {key: value + 0.03 for key, value in jax_params.items()}
     jitted = jax.jit(jax_model.forward_skeleton)(**jax_params)
     np.testing.assert_allclose(jitted, jax_model.forward_skeleton(**jax_params), atol=1e-6, rtol=1e-6)
+    jitted_twists = jax.jit(jax_model.forward_twists)(**jax_params)
+    np.testing.assert_allclose(jitted_twists, jax_model.forward_twists(**jax_params), atol=1e-6, rtol=1e-6)

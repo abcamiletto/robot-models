@@ -228,6 +228,12 @@ class RigidBodyModel(ABC):
         rotation, translation = self._placed(pose, global_rotation, global_translation)
         return rigid_ops.forward_skeleton(self._assets, pose, rotation, translation, xp=self._runtime.xp)
 
+    def _forward_twists(
+        self, pose: Float[Array, "*batch Q"], global_rotation: Array, global_translation: Array
+    ) -> Float[Array, "*batch Q B 6"]:
+        rotation, translation = self._placed(pose, global_rotation, global_translation)
+        return rigid_ops.forward_twists(self._assets, pose, rotation, translation, xp=self._runtime.xp)
+
     def _to_qpos(
         self,
         pose: Float[Array, "*batch Q"],
@@ -243,7 +249,7 @@ class RigidBodyModel(ABC):
             translation = xp.squeeze(scene_transform[..., :3, :3] @ translation[..., None], axis=-1)
             translation = translation + scene_transform[..., :3, 3]
         to_model = xp.asarray(mjcf.MUJOCO_TO_MODEL, dtype=root.dtype)
-        quaternion = SO3.conversions.from_rotmat_to_quat(root @ to_model, convention="wxyz", xp=xp)
+        quaternion = SO3.from_rotmat(root @ to_model, convention="wxyz", xp=xp)
         angles = rigid_ops.hinge_angles(self._assets, pose, xp=xp)
         return xp.concat([translation, quaternion, angles], axis=-1)
 

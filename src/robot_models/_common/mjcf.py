@@ -95,6 +95,7 @@ def load(xml_path: Path) -> RigidAssets:
         hinge_axes=np.asarray([to_model @ axis for _, _, axis, _ in hinges], dtype=np.float32),
         hinge_drivers=drivers,
         hinge_polycoef=np.asarray(polycoef, dtype=np.float32),
+        hinge_descendants=_hinge_descendants(parents, [body for _, body, _, _ in hinges]),
         dof_names=actuated,
         dof_limits=np.asarray([limits[name] for name in actuated], dtype=np.float32),
         dof_efforts=np.asarray([efforts[name] for name in actuated], dtype=np.float32),
@@ -294,9 +295,9 @@ def _meshes(root: ET.Element, mesh_dir: Path, defaults: Defaults) -> dict[str, M
 def _orientation(attrs: dict[str, str]) -> Float[np.ndarray, "3 3"]:
     """Parse MJCF orientation attributes with radian angles and default intrinsic XYZ Euler order."""
     if "quat" in attrs:
-        return SO3.conversions.from_quat_to_rotmat(_vec(attrs["quat"], 4), convention="wxyz", xp=np)
+        return SO3.to_rotmat(_vec(attrs["quat"], 4), convention="wxyz", xp=np)
     if "euler" in attrs:
-        return SO3.conversions.from_euler_to_rotmat(_vec(attrs["euler"], 3), convention="XYZ", xp=np)
+        return SO3.convert(_vec(attrs["euler"], 3), src="euler", dst="rotmat", src_kwargs={"convention": "XYZ"}, xp=np)
     if "axisangle" in attrs:
         axis_angle = _vec(attrs["axisangle"], 4)
         rotvec = axis_angle[:3] * axis_angle[3] / np.linalg.norm(axis_angle[:3])
@@ -316,7 +317,7 @@ def _zaxis_rotation(direction: np.ndarray) -> np.ndarray:
     x, y, z = direction / np.linalg.norm(direction)
     quat = np.array([1 + z, -y, x, 0]) if z > -1 + 1e-12 else np.array([0.0, 1.0, 0.0, 0.0])
     quat /= np.linalg.norm(quat)
-    return SO3.conversions.from_quat_to_rotmat(quat, convention="wxyz", xp=np)
+    return SO3.to_rotmat(quat, convention="wxyz", xp=np)
 
 
 def _vec(value: str | None, size: int | None = None) -> Float[np.ndarray, "N"]:
@@ -324,3 +325,12 @@ def _vec(value: str | None, size: int | None = None) -> Float[np.ndarray, "N"]:
     if size is not None and vector.shape != (size,):
         raise ValueError(f"Expected {size} values, got {value!r}")
     return vector
+
+
+def _hinge_descendants(parents: list[int], hinge_bodies: list[int]) -> Float[np.ndarray, "H B"]:
+    """Indicator matrix ``[H, B]``: 1 where body ``b`` is ``hinge_bodies[h]`` or a descendant of it."""
+    ancestors = np.eye(len(parents), dtype=np.float32)
+    for body, parent in enumerate(parents):
+        if parent >= 0:
+            ancestors[:, body] += ancestors[:, parent]
+    return ancestors[hinge_bodies]

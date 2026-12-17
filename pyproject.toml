@@ -1,6 +1,6 @@
 [project]
 name = "robot-models"
-version = "0.13.0"
+version = "0.14.0"
 description = "Rigid articulated robot models for NumPy, PyTorch, and JAX"
 readme = "README.md"
 authors = [
@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 dependencies = [
     "huggingface-hub>=1.11.0",
     "jaxtyping>=0.2.28",
-    "nanomanifold>=0.8.0",
+    "nanomanifold>=0.11.0",
     "numpy>=2.0.0",
     "platformdirs>=4.6",
     "trimesh>=4.0.0",
@@ -33,7 +33,7 @@ mujoco = [
     "mujoco>=3.3.7",
 ]
 body-models = [
-    "body-models>=0.26.1",
+    "body-models>=0.28.2",
     "coacd>=1.0.14",
     "mujoco>=3.3.7",
 ]
@@ -51,7 +51,7 @@ dev = [
     # Include optional runtimes for type checking
     "torch>=2.5.0",
     "jax>=0.4.33",
-    "body-models>=0.26.1",
+    "body-models>=0.28.2",
     "coacd>=1.0.14",
 ]
 docs = [

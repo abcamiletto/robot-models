@@ -307,6 +307,8 @@ def _mjcf(source, variant, own, order, offsets, hinges, links, cuts, pieces) -> 
                 attrs = {"name": hinge, "axis": _fmt(axis @ to_mujoco.T)}
                 if ranges is not None:
                     attrs["range"] = _fmt(ranges[index])
+                if hinge in source.efforts:
+                    attrs["actuatorfrcrange"] = _fmt(source.efforts[hinge])
                 ET.SubElement(body, "joint", attrs)
                 actuators.append(hinge)
         ET.SubElement(body, "geom", {"class": "visual", "name": f"{name}_visual", "mesh": name})

@@ -43,7 +43,7 @@ def test_mounted_hand_matches_fk_and_preserves_definitions(name, side):
     assert model.nv == len(hand.to_qpos(np.zeros(hand.num_dofs))[7:]) + 1
     assert model.opt.timestep == 0.003
     np.testing.assert_array_equal(model.actuator_forcerange, original.actuator_forcerange)
-    efforts = model.jnt_actfrcrange[[model.joint(prefix + joint).id for joint in hand.dof_names], 1]
+    efforts = model.jnt_actfrcrange[[model.joint(prefix + joint).id for joint in hand.dof_names]]
     np.testing.assert_allclose(efforts, hand.effort_limits)
 
     lo, hi = np.asarray(hand.dof_limits).T

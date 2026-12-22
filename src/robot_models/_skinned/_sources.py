@@ -15,28 +15,29 @@ from jaxtyping import Float
 # Reflection of a left hand into the right one (and back): MANO's left model mirrors the right across x.
 MIRROR = np.diag([-1.0, 1.0, 1.0])
 
-# MANO's hinges, per joint: its bend, spread and twist hinges' peak torque (N·m) and enforced limits (degrees).
-# Torques are nominal maximal voluntary torques: fingertip strength (40-50 N for the index) times each joint's lever,
-# weaker for the ring and pinky; a finger's spread at its base matches its bend (Li et al. 2003, Clin Biomech 18:908).
-# Hinges no muscle turns hold half their joint's bend, as its ligaments do. Limits are human maximal ranges widened
-# generously, beyond any real hand: 99.9% of 237k synthesized MANO grasps (six methods) lie within, the others bend
-# a joint where no hand can (a finger folded back flat).
-MANO_HINGES: dict[str, tuple[tuple[float, float, float], ...]] = {
-    "index1": ((3.0, -90, 150), (2.3, -60, 60), (1.5, -60, 60)),
-    "index2": ((1.5, -60, 150), (0.75, -45, 45), (0.75, -60, 60)),
-    "index3": ((0.7, -75, 135), (0.35, -45, 45), (0.35, -60, 60)),
-    "middle1": ((3.0, -90, 150), (2.3, -60, 60), (1.5, -60, 60)),
-    "middle2": ((1.5, -60, 150), (0.75, -45, 45), (0.75, -60, 60)),
-    "middle3": ((0.7, -75, 135), (0.35, -45, 45), (0.35, -60, 60)),
-    "pinky1": ((1.5, -90, 150), (1.2, -60, 60), (0.75, -60, 60)),
-    "pinky2": ((0.8, -60, 150), (0.4, -45, 45), (0.4, -60, 60)),
-    "pinky3": ((0.4, -75, 135), (0.2, -45, 45), (0.2, -60, 60)),
-    "ring1": ((2.0, -90, 150), (1.5, -60, 60), (1.0, -60, 60)),
-    "ring2": ((1.0, -60, 150), (0.5, -45, 45), (0.5, -60, 60)),
-    "ring3": ((0.5, -75, 135), (0.25, -45, 45), (0.25, -60, 60)),
-    "thumb1": ((3.0, -75, 150), (2.0, -60, 90), (1.0, -75, 120)),
-    "thumb2": ((2.0, -90, 105), (1.0, -75, 60), (1.0, -90, 60)),
-    "thumb3": ((1.0, -75, 135), (0.5, -60, 90), (0.5, -60, 90)),
+# MANO's hinges, per joint: its bend, spread and twist hinges' signed torque bounds ``(low, high)`` in N·m
+# (``low <= 0 <= high``) and enforced anatomical angle limits (degrees).
+# Finger flex/ext torques follow An et al. (1985), Sutter et al. (1989), Ketchum et al. (1978), Li et al. (2000), and
+# Kamper (2006); finger MCP abd/add follow Valero-Cuevas et al. (1998) (index radial 22.9 N / ulnar 14.7 N) and Pataky
+# et al. (2007); thumb torques follow Holzbaur et al. (2005) (FPL/thenar) and Mathiowetz et al. (1985) adult pinch
+# norms. Non-muscular hinges hold ±0.5 of their joint's peak flexion torque symmetrically, modeling collateral
+# ligaments. Angle limits reflect human hand ROM with a modest physiological / Euler-conversion margin.
+MANO_HINGES: dict[str, tuple[tuple[tuple[float, float], float, float], ...]] = {
+    "index1": (((-0.80, 3.50), -30, 105), ((-1.00, 1.50), -20, 20), ((-1.75, 1.75), -15, 15)),
+    "index2": (((-0.45, 2.20), -10, 120), ((-1.10, 1.10), -15, 15), ((-1.10, 1.10), -15, 15)),
+    "index3": (((-0.15, 0.70), -10, 95), ((-0.35, 0.35), -15, 15), ((-0.35, 0.35), -15, 15)),
+    "middle1": (((-0.90, 4.00), -30, 105), ((-0.65, 0.65), -20, 20), ((-2.00, 2.00), -15, 15)),
+    "middle2": (((-0.50, 2.50), -10, 120), ((-1.25, 1.25), -15, 15), ((-1.25, 1.25), -15, 15)),
+    "middle3": (((-0.15, 0.75), -10, 95), ((-0.38, 0.38), -15, 15), ((-0.38, 0.38), -15, 15)),
+    "pinky1": (((-0.40, 1.80), -30, 105), ((-0.70, 0.50), -20, 20), ((-0.90, 0.90), -15, 15)),
+    "pinky2": (((-0.25, 1.20), -10, 120), ((-0.60, 0.60), -15, 15), ((-0.60, 0.60), -15, 15)),
+    "pinky3": (((-0.10, 0.40), -10, 95), ((-0.20, 0.20), -15, 15), ((-0.20, 0.20), -15, 15)),
+    "ring1": (((-0.65, 2.80), -30, 105), ((-0.50, 0.50), -20, 20), ((-1.40, 1.40), -15, 15)),
+    "ring2": (((-0.35, 1.70), -10, 120), ((-0.85, 0.85), -15, 15), ((-0.85, 0.85), -15, 15)),
+    "ring3": (((-0.12, 0.50), -10, 95), ((-0.25, 0.25), -15, 15), ((-0.25, 0.25), -15, 15)),
+    "thumb1": (((-0.90, 3.50), -35, 95), ((-1.50, 1.80), -45, 65), ((-1.20, 1.20), -65, 65)),
+    "thumb2": (((-0.60, 2.50), -30, 90), ((-1.25, 1.25), -15, 15), ((-1.25, 1.25), -15, 15)),
+    "thumb3": (((-0.40, 1.50), -30, 90), ((-0.75, 0.75), -15, 15), ((-0.75, 0.75), -15, 15)),
 }
 MANO_ROLES = (("bend", "flexion"), ("spread", "abduction"), ("twist", "rotation"))
 
@@ -47,7 +48,7 @@ class Source:
 
     ``hinges`` gives, for the mean-shape rest joints of a variant, each joint's three hinge
     axes in rotation order (rows) and their names and enforced ranges (none: unlimited);
-    ``efforts`` the hinges' actuator torque bounds, in N·m.
+    ``efforts`` the hinges' signed actuator torque bounds ``(low, high)``, in N·m.
     """
 
     body_model: str
@@ -61,7 +62,7 @@ class Source:
     mirrored: tuple[str, ...] = ()  # variants whose pieces mirror the base's
     free: bool = False
     actuated: bool = False
-    efforts: Mapping[str, float] = field(default_factory=dict, compare=False)
+    efforts: Mapping[str, tuple[float, float]] = field(default_factory=dict, compare=False)
 
     def create(self, variant: str, runtime: Literal["numpy", "torch", "jax"] = "numpy") -> Any:
         """The Body Models model of a variant, from its configured local file."""

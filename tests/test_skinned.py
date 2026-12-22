@@ -204,7 +204,32 @@ def test_mano_limits_are_enforced(side):
     hand = create_model("mano", side=side)
     model = mujoco.MjModel.from_xml_path(str(hand.xml_path))
     assert model.jnt_limited.all()
+    assert model.jnt_actfrclimited.all()
     np.testing.assert_allclose(model.jnt_range, hand.dof_limits, atol=1e-6)
+    np.testing.assert_allclose(model.jnt_actfrcrange, hand.effort_limits, atol=1e-6)
+
+    efforts = dict(zip(hand.dof_names, hand.effort_limits.tolist(), strict=True))
+    np.testing.assert_allclose(efforts["index1_bend"], [-0.80, 3.50], atol=1e-6)
+    np.testing.assert_allclose(efforts["index1_spread"], [-1.00, 1.50], atol=1e-6)
+    np.testing.assert_allclose(efforts["pinky1_spread"], [-0.70, 0.50], atol=1e-6)
+    np.testing.assert_allclose(efforts["thumb1_bend"], [-0.90, 3.50], atol=1e-6)
+
+    limits_deg = dict(zip(hand.dof_names, np.degrees(hand.dof_limits).tolist(), strict=True))
+    np.testing.assert_allclose(limits_deg["index1_bend"], [-30.0, 105.0], atol=1e-5)
+    np.testing.assert_allclose(limits_deg["index1_spread"], [-20.0, 20.0], atol=1e-5)
+    np.testing.assert_allclose(limits_deg["index2_bend"], [-10.0, 120.0], atol=1e-5)
+
+    # Positive index1_spread moves index tip radially toward the thumb on both sides.
+    rest = hand.get_rest_pose()["hand_pose"]
+    spread = rest.copy()
+    spread[hand.dof_names.index("index1_spread")] = 0.2
+    thumb_id = hand.body_names.index("thumb3")
+    index_id = hand.body_names.index("index3")
+    before = hand.forward_skeleton(rest)
+    after = hand.forward_skeleton(spread)
+    dist_before = np.linalg.norm(before[index_id, :3, 3] - before[thumb_id, :3, 3])
+    dist_after = np.linalg.norm(after[index_id, :3, 3] - after[thumb_id, :3, 3])
+    assert dist_after < dist_before
 
 
 @pytest.mark.parametrize(("name", "kwargs"), VARIANTS, ids=IDS)

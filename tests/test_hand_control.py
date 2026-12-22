@@ -36,8 +36,9 @@ def test_closing_semantics_match_native_finger_motion(name, side):
     mujoco = pytest.importorskip("mujoco")
     hand = create_model(name, side=side)
     assert len(hand.dofs) == len(hand.dof_names)
-    assert hand.effort_limits.shape == (hand.num_dofs,)
-    assert np.all(np.isfinite(hand.effort_limits)) and np.all(hand.effort_limits > 0)
+    assert hand.effort_limits.shape == (hand.num_dofs, 2)
+    assert np.all(np.isfinite(hand.effort_limits))
+    assert np.all(hand.effort_limits[:, 0] < 0) and np.all(hand.effort_limits[:, 1] > 0)
     opened = hand.get_rest_pose(preset="open")["hand_pose"]
     closed = hand.get_rest_pose(preset="closed")["hand_pose"]
     fully_closed = hand.close(opened, 1000)

@@ -224,7 +224,7 @@ def test_synthetic_nonlinear_coupling_root_hinge_and_multi_hinge_body() -> None:
         hinge_descendants=_hinge_descendants(parents, hinge_bodies).astype(np.float64),
         dof_names=["d0", "d1"],
         dof_limits=np.array([[-1.0, 1.0], [-1.0, 1.0]]),
-        dof_efforts=np.array([1.0, 1.0]),
+        dof_efforts=np.array([[-1.0, 1.0], [-1.0, 1.0]]),
         visual=empty_mesh,
         collision=empty_mesh,
     )
@@ -255,7 +255,7 @@ def test_synthetic_nonlinear_coupling_root_hinge_and_multi_hinge_body() -> None:
         hinge_descendants=_hinge_descendants([-1, 0], []),
         dof_names=[],
         dof_limits=np.empty((0, 2), dtype=np.float32),
-        dof_efforts=np.empty((0,), dtype=np.float32),
+        dof_efforts=np.empty((0, 2), dtype=np.float32),
         visual=empty_mesh,
         collision=empty_mesh,
     )

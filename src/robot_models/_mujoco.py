@@ -78,8 +78,8 @@ def add_hand(
     if not actuators:
         for actuator in list(hand.actuators):
             hand.delete(actuator)
-    for name, effort in zip(model.dof_names, model.runtime.to_numpy(model.effort_limits), strict=True):
-        hand.joint(name).actfrcrange = [-effort, effort]
+    for name, (low, high) in zip(model.dof_names, model.runtime.to_numpy(model.effort_limits), strict=True):
+        hand.joint(name).actfrcrange = [float(low), float(high)]
         hand.joint(name).actfrclimited = mujoco.mjtLimited.mjLIMITED_TRUE
     frame = spec.worldbody.add_frame() if frame is None else frame
     prefix = f"{model.name}_{model.side}_" if prefix is None else prefix

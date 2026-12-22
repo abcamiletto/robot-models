@@ -57,9 +57,9 @@ class Hand(RigidBodyModel):
         return tuple(by_name[name] for name in self.dof_names)
 
     @property
-    def effort_limits(self) -> Float[Array, "Q"]:
-        """Each coordinate's peak torque in N·m, its MJCF ``actuatorfrcrange``; through a coupling, it drives the
-        coupled hinges too."""
+    def effort_limits(self) -> Float[Array, "Q 2"]:
+        """Each coordinate's signed actuator torque bounds ``(low, high)`` in N·m (``low <= 0 <= high``), its MJCF
+        ``actuatorfrcrange``; through a coupling, it drives the coupled hinges too."""
         return self._assets.dof_efforts
 
     @property

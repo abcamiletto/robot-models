@@ -34,7 +34,7 @@ def load(xml_path: Path) -> RigidAssets:
     named as ``joint1`` of an ``<equality><joint>`` follows ``joint1 = polycoef(joint2)``;
     every other hinge is a pose coordinate, in MuJoCo ``qpos`` order. A coordinate's limits are
     what it can reach in MuJoCo: its enforced range, narrowed to where its coupled hinges stay
-    within theirs. Its effort is the largest magnitude of its ``actuatorfrcrange``.
+    within theirs. Its effort is its ``actuatorfrcrange`` ``(low, high)`` in N·m.
     """
     root = ET.parse(xml_path).getroot()
     compiler = root.find("compiler")
@@ -46,7 +46,7 @@ def load(xml_path: Path) -> RigidAssets:
 
     names, parents, offsets, rotations = [], [], [], []
     hinges: list[tuple[str, int, Float[np.ndarray, "3"], tuple[float, float]]] = []
-    efforts: dict[str, float] = {}
+    efforts: dict[str, tuple[float, float]] = {}
     visuals: list[tuple[str, int, Float[np.ndarray, "V 3"], Int[np.ndarray, "F 3"]]] = []
     collisions: list[tuple[str, int, Float[np.ndarray, "V 3"], Int[np.ndarray, "F 3"]]] = []
     paired = {pair.attrib[key] for pair in root.findall("contact/pair") for key in ("geom1", "geom2")}
@@ -97,8 +97,8 @@ def load(xml_path: Path) -> RigidAssets:
         hinge_polycoef=np.asarray(polycoef, dtype=np.float32),
         hinge_descendants=_hinge_descendants(parents, [body for _, body, _, _ in hinges]),
         dof_names=actuated,
-        dof_limits=np.asarray([limits[name] for name in actuated], dtype=np.float32),
-        dof_efforts=np.asarray([efforts[name] for name in actuated], dtype=np.float32),
+        dof_limits=np.asarray([limits[name] for name in actuated], dtype=np.float32).reshape(-1, 2),
+        dof_efforts=np.asarray([efforts[name] for name in actuated], dtype=np.float32).reshape(-1, 2),
         visual=_mesh_assets(visuals),
         collision=_mesh_assets(collisions),
     )
@@ -217,11 +217,12 @@ def _hinge(attrs: dict[str, str]) -> tuple[Float[np.ndarray, "3"], tuple[float, 
     return axis / np.linalg.norm(axis), (float(lo), float(hi))
 
 
-def _effort(attrs: dict[str, str]) -> float:
-    """Return a joint's largest actuator force magnitude, ``inf`` when unbounded."""
+def _effort(attrs: dict[str, str]) -> tuple[float, float]:
+    """Return a joint's actuator force range ``(low, high)``, ``(-inf, inf)`` when unbounded."""
     if "actuatorfrcrange" not in attrs or attrs.get("actuatorfrclimited") == "false":
-        return np.inf
-    return float(np.abs(_vec(attrs["actuatorfrcrange"], 2)).max())
+        return (-np.inf, np.inf)
+    lo, hi = _vec(attrs["actuatorfrcrange"], 2)
+    return (float(lo), float(hi))
 
 
 def _reachable(

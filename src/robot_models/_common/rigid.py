@@ -66,7 +66,7 @@ class RigidAssets:
     hinge_descendants: Float[Array, "H B"]
     dof_names: list[str]
     dof_limits: Float[Array, "Q 2"]
-    dof_efforts: Float[Array, "Q"]
+    dof_efforts: Float[Array, "Q 2"]
     visual: MeshAssets
     collision: MeshAssets
 

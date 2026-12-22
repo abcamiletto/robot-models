@@ -1,6 +1,6 @@
 [project]
 name = "robot-models"
-version = "0.14.0"
+version = "0.15.0"
 description = "Rigid articulated robot models for NumPy, PyTorch, and JAX"
 readme = "README.md"
 authors = [
@@ -53,11 +53,6 @@ dev = [
     "jax>=0.4.33",
     "body-models>=0.28.2",
     "coacd>=1.0.14",
-]
-docs = [
-    "mkdocs>=1.6.1",
-    "mkdocs-material>=9.7.6",
-    "mkdocstrings[python]>=1.0.4",
 ]
 
 [tool.uv.sources]
